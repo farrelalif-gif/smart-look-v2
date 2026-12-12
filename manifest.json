@@ -1,0 +1,20 @@
+{
+  "name": "Smart look — Modern Sneaker Showcase",
+  "short_name": "Smart look",
+  "description": "Toko sneaker modern dengan katalog interaktif, keranjang, dan wishlist.",
+  "id": "/smart-look/",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#072f6b",
+  "theme_color": "#072f6b",
+  "lang": "id",
+  "categories": ["shopping", "lifestyle"],
+  "icons": [
+    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icons/maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable"},
+    {"src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

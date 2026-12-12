@@ -1,0 +1,42 @@
+{
+  "en": {
+    "nav_catalog": "Catalog",
+    "nav_news": "News",
+    "nav_about": "About",
+    "nav_contact": "Contact",
+    "nav_login": "Login",
+    "nav_register": "Register",
+    "interactive_hint": "Hover / Tilt 3D",
+    "description_label": "Description",
+    "size_label": "Size:",
+    "qty_label": "Qty:",
+    "color_label": "Color:",
+    "save_btn": "Save",
+    "add_to_cart": "ADD TO CART",
+    "cart_title": "Your Sneaker Bag",
+    "subtotal_label": "Subtotal",
+    "checkout_btn": "Proceed to Checkout",
+    "in_stock": "IN STOCK",
+    "limited_stock": "LOW STOCK"
+  },
+  "fr": {
+    "nav_catalog": "Catalogue",
+    "nav_news": "Nouveautés",
+    "nav_about": "À propos",
+    "nav_contact": "Contact",
+    "nav_login": "Connexion",
+    "nav_register": "S’inscrire",
+    "interactive_hint": "Inclinaison 3D",
+    "description_label": "Description",
+    "size_label": "Taille:",
+    "qty_label": "Qté:",
+    "color_label": "Couleur:",
+    "save_btn": "Favoris",
+    "add_to_cart": "AJOUTER AU PANIER",
+    "cart_title": "Votre Panier",
+    "subtotal_label": "Sous-total",
+    "checkout_btn": "Passer la commande",
+    "in_stock": "EN STOCK",
+    "limited_stock": "STOCK LIMITÉ"
+  }
+}

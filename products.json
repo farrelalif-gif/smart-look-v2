@@ -1,0 +1,262 @@
+{
+  "store": "Smart look",
+  "currency": "USD",
+  "products": [
+    {
+      "id": "crimson-blaze",
+      "name": "NIKE BLAZE PRO",
+      "category": "Track & Speed",
+      "price": 185,
+      "description": "Built for high-velocity sprint transitions with a featherweight crimson knit upper, carbon-infused midfoot plate, and aggressive dual-density traction pods.",
+      "watermark": "IN STOCK",
+      "inStock": true,
+      "sizes": [
+        {
+          "label": "7",
+          "available": true
+        },
+        {
+          "label": "8",
+          "available": true
+        },
+        {
+          "label": "9",
+          "available": true
+        },
+        {
+          "label": "9.5",
+          "available": true
+        },
+        {
+          "label": "10",
+          "available": false
+        },
+        {
+          "label": "11",
+          "available": true
+        },
+        {
+          "label": "11.5",
+          "available": true
+        }
+      ],
+      "defaultSize": "9.5",
+      "colorways": [
+        {
+          "name": "Crimson / Onyx",
+          "swatch": "#dc2626",
+          "upperMain": "#c81e2b",
+          "upperDark": "#7f111a",
+          "swoosh": "#111827",
+          "midsole": "#18181b",
+          "outsole": "#dc2626",
+          "laces": "#991b1b",
+          "bgStart": "#4c0b16",
+          "bgEnd": "#881326",
+          "glow": "#ef4444"
+        },
+        {
+          "name": "Royal / Volt",
+          "swatch": "#2563eb",
+          "upperMain": "#1d56c4",
+          "upperDark": "#0d2b6b",
+          "swoosh": "#d9f900",
+          "midsole": "#d9f900",
+          "outsole": "#94a3b8",
+          "laces": "#103482",
+          "bgStart": "#072f6b",
+          "bgEnd": "#0b469e",
+          "glow": "#3b82f6"
+        },
+        {
+          "name": "Stealth Black",
+          "swatch": "#111827",
+          "upperMain": "#1f2937",
+          "upperDark": "#090d16",
+          "swoosh": "#f59e0b",
+          "midsole": "#111827",
+          "outsole": "#f59e0b",
+          "laces": "#374151",
+          "bgStart": "#0b1120",
+          "bgEnd": "#1e293b",
+          "glow": "#f59e0b"
+        }
+      ]
+    },
+    {
+      "id": "nike-wasp-8",
+      "name": "NIKE WASP 8",
+      "category": "Running Shoes",
+      "price": 199,
+      "description": "The model you are looking at is available nearby. Engineered with dynamic Flywire support, ultra-plush Volt Zoom foam, and breathable contoured mesh for effortless daily miles.",
+      "watermark": "IN STOCK",
+      "inStock": true,
+      "sizes": [
+        {
+          "label": "7",
+          "available": false
+        },
+        {
+          "label": "8",
+          "available": true
+        },
+        {
+          "label": "9",
+          "available": false
+        },
+        {
+          "label": "9.5",
+          "available": true
+        },
+        {
+          "label": "10",
+          "available": false
+        },
+        {
+          "label": "11",
+          "available": true
+        },
+        {
+          "label": "11.5",
+          "available": true
+        }
+      ],
+      "defaultSize": "11.5",
+      "colorways": [
+        {
+          "name": "Royal / Volt",
+          "swatch": "#3b82f6",
+          "upperMain": "#1b55c7",
+          "upperDark": "#0b255e",
+          "swoosh": "#d9f900",
+          "midsole": "#d9f900",
+          "outsole": "#cbd5e1",
+          "laces": "#113687",
+          "bgStart": "#072f6b",
+          "bgEnd": "#0b469e",
+          "glow": "#2563eb"
+        },
+        {
+          "name": "Volt Electric",
+          "swatch": "#d9f900",
+          "upperMain": "#a3e635",
+          "upperDark": "#365314",
+          "swoosh": "#0f172a",
+          "midsole": "#ffffff",
+          "outsole": "#1e293b",
+          "laces": "#65a30d",
+          "bgStart": "#073566",
+          "bgEnd": "#0c528c",
+          "glow": "#bef264"
+        },
+        {
+          "name": "Crimson Red",
+          "swatch": "#991b1b",
+          "upperMain": "#b91c1c",
+          "upperDark": "#450a0a",
+          "swoosh": "#facc15",
+          "midsole": "#f8fafc",
+          "outsole": "#991b1b",
+          "laces": "#7f1d1d",
+          "bgStart": "#082c66",
+          "bgEnd": "#163b82",
+          "glow": "#f43f5e"
+        },
+        {
+          "name": "Onyx Black",
+          "swatch": "#090d16",
+          "upperMain": "#1e293b",
+          "upperDark": "#020617",
+          "swoosh": "#38bdf8",
+          "midsole": "#0f172a",
+          "outsole": "#38bdf8",
+          "laces": "#334155",
+          "bgStart": "#051e47",
+          "bgEnd": "#0a3375",
+          "glow": "#38bdf8"
+        }
+      ]
+    },
+    {
+      "id": "arctic-court",
+      "name": "NIKE COURT AIR",
+      "category": "Court & Lifestyle",
+      "price": 175,
+      "description": "Crisp full-grain leather paired with heritage navy stripes and perforated toe-box ventilation. Delivers timeless court aesthetics with modern cloud-step heel cushioning.",
+      "watermark": "IN STOCK",
+      "inStock": true,
+      "sizes": [
+        {
+          "label": "7",
+          "available": true
+        },
+        {
+          "label": "8",
+          "available": true
+        },
+        {
+          "label": "9",
+          "available": true
+        },
+        {
+          "label": "9.5",
+          "available": false
+        },
+        {
+          "label": "10",
+          "available": true
+        },
+        {
+          "label": "11",
+          "available": true
+        },
+        {
+          "label": "11.5",
+          "available": false
+        }
+      ],
+      "defaultSize": "10",
+      "colorways": [
+        {
+          "name": "Arctic / Navy",
+          "swatch": "#f8fafc",
+          "upperMain": "#f1f5f9",
+          "upperDark": "#cbd5e1",
+          "swoosh": "#1e3a8a",
+          "midsole": "#ffffff",
+          "outsole": "#1e3a8a",
+          "laces": "#1e40af",
+          "bgStart": "#083273",
+          "bgEnd": "#0f4ba8",
+          "glow": "#93c5fd"
+        },
+        {
+          "name": "Royal Blue",
+          "swatch": "#2563eb",
+          "upperMain": "#2563eb",
+          "upperDark": "#1e3a8a",
+          "swoosh": "#ffffff",
+          "midsole": "#f8fafc",
+          "outsole": "#1d4ed8",
+          "laces": "#1d4ed8",
+          "bgStart": "#072f6b",
+          "bgEnd": "#0b469e",
+          "glow": "#60a5fa"
+        },
+        {
+          "name": "Obsidian",
+          "swatch": "#111827",
+          "upperMain": "#18181b",
+          "upperDark": "#09090b",
+          "swoosh": "#ffffff",
+          "midsole": "#e4e4e7",
+          "outsole": "#18181b",
+          "laces": "#27272a",
+          "bgStart": "#092554",
+          "bgEnd": "#103c85",
+          "glow": "#94a3b8"
+        }
+      ]
+    }
+  ]
+}
