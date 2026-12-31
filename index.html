@@ -20,6 +20,8 @@
     <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@600;700&family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,700;1,800&display=swap" rel="stylesheet">
     <!-- Font Awesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Supabase JS v2 -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
     <script>
         tailwind.config = {
@@ -631,7 +633,10 @@
     <!-- FOOTER -->
     <footer class="relative z-10 w-full max-w-[1400px] mx-auto px-4 sm:px-8 py-5 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-blue-200/60">
         <span>© 2026 Smart look Athletics — Sistem Terpadu Customer, Kasir &amp; Owner.</span>
-        <span>Data tersimpan lokal di browser (sinkron antar 3 peran).</span>
+        <span id="db-sync-status" class="inline-flex items-center gap-1.5 text-blue-200/75">
+            <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+            <span>Menghubungkan Supabase...</span>
+        </span>
     </footer>
 
     <!-- SLIDE-OVER CUSTOMER SHOPPING CART DRAWER -->
@@ -693,8 +698,14 @@
 
     <script>
         // =========================================================================
-        // 1. INITIAL REALISTIC CATALOG & DEMO DATA
+        // 1. SUPABASE CLIENT & INITIAL REALISTIC CATALOG
         // =========================================================================
+        const SUPABASE_URL = 'https://avsgmaefhzbbynxdsmfg.supabase.co';
+        const SUPABASE_KEY = 'sb_publishable_soK4iz1cR31vJj77WyNQPQ_R6fP63Eo';
+        const supabaseClient = (window.supabase && typeof window.supabase.createClient === 'function')
+            ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY)
+            : null;
+
         const STORAGE_KEY = 'smartlook_store_v6';
 
         const DEFAULT_AUTH = {
@@ -1397,16 +1408,19 @@
             const total = ui.cart.reduce((s, i) => s + i.price * i.qty, 0);
 
             // Deduct stock
+            const affectedProductIds = new Set();
             ui.cart.forEach(item => {
                 const prod = store.products.find(p => p.id === item.productId);
                 if (prod && prod.stockBySize[item.size] !== undefined) {
                     prod.stockBySize[item.size] = Math.max(0, prod.stockBySize[item.size] - item.qty);
+                    affectedProductIds.add(prod.id);
                 }
             });
 
             const isPickup = method.includes('Kasir');
             const newTx = {
                 id: generateOrderId(),
+                order_code: '',
                 date: nowFormatted(),
                 source: 'ONLINE',
                 customerName: custName,
@@ -1416,8 +1430,12 @@
                 total,
                 items: JSON.parse(JSON.stringify(ui.cart))
             };
+            newTx.order_code = newTx.id;
             store.transactions.unshift(newTx);
             saveStore();
+
+            syncOrderInsert(newTx);
+            syncProductsStock([...affectedProductIds]);
 
             ui.cart = [];
             toggleCartDrawer(false);
@@ -1638,15 +1656,18 @@
             }
 
             // Deduct stock
+            const affectedProductIds = new Set();
             ui.posCart.forEach(item => {
                 const prod = store.products.find(p => p.id === item.productId);
                 if (prod && prod.stockBySize[item.size] !== undefined) {
                     prod.stockBySize[item.size] = Math.max(0, prod.stockBySize[item.size] - item.qty);
+                    affectedProductIds.add(prod.id);
                 }
             });
 
             const tx = {
                 id: generateOrderId(),
+                order_code: '',
                 date: nowFormatted(),
                 source: 'POS',
                 customerName: (document.getElementById('pos-customer-name').value || '').trim() || 'Walk-in Customer',
@@ -1657,9 +1678,12 @@
                 cashReceived: ui.posPayment === 'Tunai' ? cash : total,
                 items: JSON.parse(JSON.stringify(ui.posCart))
             };
+            tx.order_code = tx.id;
 
             store.transactions.unshift(tx);
             saveStore();
+            syncOrderInsert(tx);
+            syncProductsStock([...affectedProductIds]);
             clearPosCart();
             renderAll();
             openReceiptModal(tx.id);
@@ -1701,6 +1725,7 @@
             tx.status = 'Selesai';
             tx.paymentMethod = 'Tunai / Kasir (Pickup)';
             saveStore();
+            syncOrderUpdate(tx);
             renderAll();
             openReceiptModal(tx.id);
         }
@@ -1890,9 +1915,14 @@
                                 </td>
                                 <td class="py-3 pr-3 font-bold ${total <= 6 ? 'text-rose-300' : 'text-emerald-300'}">${total} psg</td>
                                 <td class="py-3 text-right">
-                                    <button onclick="openEditStockModal('${p.id}')" class="px-3 py-1.5 rounded-lg bg-amber-400/20 hover:bg-amber-400 text-amber-300 hover:text-slate-950 font-bold text-[11px] transition-all">
-                                        Atur Stok / Harga
-                                    </button>
+                                    <div class="inline-flex items-center gap-1.5">
+                                        <button onclick="openEditStockModal('${p.id}')" class="px-3 py-1.5 rounded-lg bg-amber-400/20 hover:bg-amber-400 text-amber-300 hover:text-slate-950 font-bold text-[11px] transition-all">
+                                            Atur Stok / Harga
+                                        </button>
+                                        <button onclick="deleteProduct('${p.id}')" title="Hapus Produk" class="px-2.5 py-1.5 rounded-lg bg-rose-500/20 hover:bg-rose-500 text-rose-300 hover:text-white font-bold text-[11px] transition-all">
+                                            <i class="fa-solid fa-trash-can"></i>
+                                        </button>
+                                    </div>
                                 </td>
                             </tr>`;
                         }).join('')}
@@ -1981,9 +2011,22 @@
                 p.stockBySize[inp.getAttribute('data-size')] = Math.max(0, Number(inp.value || 0));
             });
             saveStore();
+            syncProductUpsert(p);
             closeModal();
             renderAll();
             showToast('Produk Diperbarui', `Harga & stok ${p.name} tersimpan.`);
+        }
+
+        function deleteProduct(productId) {
+            const p = store.products.find(x => x.id === productId);
+            if (!p) return;
+            if (!confirm(`Hapus produk ${p.name} (${p.sku}) dari katalog?`)) return;
+            store.products = store.products.filter(x => x.id !== productId);
+            if (ui.currentShoeIndex >= store.products.length) ui.currentShoeIndex = 0;
+            saveStore();
+            syncProductDelete(productId);
+            renderAll();
+            showToast('Produk Dihapus', `${p.name} dihapus dari katalog.`);
         }
 
         function openAddProductModal() {
@@ -2027,20 +2070,25 @@
             const newProd = {
                 id: 'prod-' + Date.now(),
                 sku: document.getElementById('new-sku').value.trim().toUpperCase(),
+                brand: name.split(' ')[0] || 'SMARTLOOK',
                 name,
                 category: document.getElementById('new-cat').value.trim(),
                 colorway: document.getElementById('new-color').value.trim(),
                 price: Number(document.getElementById('new-price').value),
                 cost: Number(document.getElementById('new-cost').value),
                 image: document.getElementById('new-img').value,
+                fallbackImage: document.getElementById('new-img').value,
+                imgFilter: '',
                 bgStart: '#06142e',
                 bgEnd: '#0d2f6e',
                 glow: '#3b82f6',
+                colorways: [{ name: document.getElementById('new-color').value.trim() || 'Default', hex: '#f59e0b', filter: '' }],
                 description: document.getElementById('new-desc').value.trim(),
                 stockBySize: { '39': 3, '40': 4, '41': 4, '42': 4, '43': 3, '44': 2 }
             };
             store.products.push(newProd);
             saveStore();
+            syncProductUpsert(newProd);
             closeModal();
             renderAll();
             showToast('Produk Ditambahkan', `${name} kini tersedia di Customer & Kasir.`);
@@ -2063,7 +2111,275 @@
         }
 
         // =========================================================================
-        // 9. MODAL, TOAST & INIT
+        // 9. SUPABASE SYNC LAYER (WITH LOCALSTORAGE CACHE & OFFLINE FALLBACK)
+        // =========================================================================
+        function setSyncStatus(mode, text) {
+            const el = document.getElementById('db-sync-status');
+            if (!el) return;
+            const dotClass = mode === 'online'
+                ? 'bg-emerald-400'
+                : mode === 'syncing'
+                    ? 'bg-amber-400 animate-pulse'
+                    : 'bg-rose-400';
+            el.innerHTML = `<span class="w-2 h-2 rounded-full ${dotClass}"></span><span>${text}</span>`;
+        }
+
+        function inferCategoryFromBrand(brand) {
+            const b = (brand || '').toUpperCase();
+            if (b === 'TERRA') return 'Trail';
+            if (b === 'HOPE') return 'Basketball';
+            if (b === 'URBAN') return 'Streetwear';
+            if (b === 'VELOS') return 'Running';
+            return 'Sneakers';
+        }
+
+        function formatTimestamp(ts) {
+            const d = new Date(ts);
+            if (isNaN(d.getTime())) return nowFormatted();
+            const pad = n => String(n).padStart(2, '0');
+            return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+        }
+
+        function toSupabaseProduct(p) {
+            return {
+                id: p.id,
+                sku: p.sku || 'SL-000',
+                brand: p.brand || (p.name ? p.name.split(' ')[0] : 'SMARTLOOK'),
+                name: p.name,
+                colorway: p.colorway || (Array.isArray(p.colorways) && p.colorways[0]?.name) || 'Default',
+                price: Math.round(Number(p.price || 0)),
+                cost: Math.round(Number(p.cost || 0)),
+                image: p.image || 'images/wasp-8.jpg',
+                fallback_image: p.fallbackImage || p.image || 'images/wasp-8.jpg',
+                description: p.description || '',
+                colorways: Array.isArray(p.colorways) ? p.colorways : [],
+                stock_by_size: p.stockBySize || {}
+            };
+        }
+
+        function fromSupabaseProduct(row) {
+            const base = DEFAULT_PRODUCTS.find(d => d.id === row.id) || {};
+            return {
+                id: row.id,
+                sku: row.sku || base.sku || 'SL-000',
+                brand: row.brand || base.brand || (row.name ? row.name.split(' ')[0] : 'SMARTLOOK'),
+                name: row.name,
+                category: base.category || inferCategoryFromBrand(row.brand),
+                colorway: row.colorway || base.colorway || 'Default',
+                price: Number(row.price || 0),
+                cost: Number(row.cost || 0),
+                image: row.image || base.image || 'images/wasp-8.jpg',
+                fallbackImage: row.fallback_image || base.fallbackImage || 'images/wasp-8.jpg',
+                imgFilter: base.imgFilter || '',
+                bgStart: base.bgStart || '#06142e',
+                bgEnd: base.bgEnd || '#0d2f6e',
+                glow: base.glow || '#3b82f6',
+                colorways: Array.isArray(row.colorways) && row.colorways.length
+                    ? row.colorways
+                    : (base.colorways || [{ name: row.colorway || 'Default', hex: '#f59e0b', filter: '' }]),
+                description: row.description || base.description || '',
+                stockBySize: row.stock_by_size || base.stockBySize || { '39': 0, '40': 0, '41': 0, '42': 0, '43': 0, '44': 0 }
+            };
+        }
+
+        function toSupabaseOrder(tx) {
+            return {
+                id: tx.id,
+                order_code: tx.order_code || tx.id,
+                source: tx.source || 'POS',
+                customer_name: tx.customerName || 'Walk-in Customer',
+                items: Array.isArray(tx.items) ? tx.items : [],
+                total: Math.round(Number(tx.total || 0)),
+                payment_method: tx.paymentMethod || 'Tunai',
+                status: tx.status || 'Selesai'
+            };
+        }
+
+        function fromSupabaseOrder(row) {
+            return {
+                id: row.id,
+                order_code: row.order_code || row.id,
+                date: row.created_at ? formatTimestamp(row.created_at) : nowFormatted(),
+                source: row.source || 'POS',
+                customerName: row.customer_name || 'Customer',
+                items: Array.isArray(row.items) ? row.items : [],
+                total: Number(row.total || 0),
+                paymentMethod: row.payment_method || 'Tunai',
+                status: row.status || 'Selesai',
+                discount: 0
+            };
+        }
+
+        async function loadSeedProducts() {
+            try {
+                const res = await fetch('data/products.json');
+                if (res.ok) {
+                    const json = await res.json();
+                    const list = Array.isArray(json) ? json : (Array.isArray(json.products) ? json.products : []);
+                    const hasMatchingSchema = list.length > 0 && (list[0].stockBySize || list[0].stock_by_size) && list[0].brand;
+                    if (hasMatchingSchema) {
+                        return list.map(item => fromSupabaseProduct({
+                            ...item,
+                            fallback_image: item.fallback_image || item.fallbackImage || item.image,
+                            stock_by_size: item.stock_by_size || item.stockBySize
+                        }));
+                    }
+                }
+            } catch (e) {}
+            return JSON.parse(JSON.stringify(DEFAULT_PRODUCTS));
+        }
+
+        async function initSupabaseSync() {
+            if (!supabaseClient) {
+                setSyncStatus('offline', 'Mode Offline (localStorage)');
+                return;
+            }
+            setSyncStatus('syncing', 'Menyinkronkan Supabase...');
+            try {
+                // 1. Fetch products
+                const { data: prodRows, error: prodErr } = await supabaseClient
+                    .from('products')
+                    .select('*')
+                    .order('created_at', { ascending: true });
+
+                if (prodErr) throw prodErr;
+
+                if (!prodRows || prodRows.length === 0) {
+                    const seedList = await loadSeedProducts();
+                    const seedPayload = seedList.map(toSupabaseProduct);
+                    const { error: seedErr } = await supabaseClient
+                        .from('products')
+                        .upsert(seedPayload, { onConflict: 'id' });
+                    if (!seedErr) {
+                        store.products = seedList;
+                        saveStore();
+                    }
+                } else {
+                    store.products = prodRows.map(fromSupabaseProduct);
+                    saveStore();
+                }
+
+                // 2. Fetch orders
+                const { data: orderRows, error: orderErr } = await supabaseClient
+                    .from('orders')
+                    .select('*')
+                    .order('created_at', { ascending: false });
+
+                if (!orderErr && Array.isArray(orderRows)) {
+                    store.transactions = orderRows.map(fromSupabaseOrder);
+                    saveStore();
+                }
+
+                setSyncStatus('online', 'Supabase Terhubung');
+                renderAll();
+                subscribeSupabaseRealtime();
+            } catch (err) {
+                console.warn('Supabase sync fallback to localStorage:', err);
+                setSyncStatus('offline', 'Offline (Cache Lokal)');
+            }
+        }
+
+        async function syncProductUpsert(product) {
+            if (!supabaseClient || !product) return;
+            try {
+                const { error } = await supabaseClient
+                    .from('products')
+                    .upsert(toSupabaseProduct(product), { onConflict: 'id' });
+                if (error) throw error;
+                setSyncStatus('online', 'Supabase Terhubung');
+            } catch (err) {
+                console.warn('syncProductUpsert error:', err);
+                setSyncStatus('offline', 'Perubahan tersimpan lokal');
+            }
+        }
+
+        async function syncProductsStock(productIds) {
+            if (!supabaseClient || !productIds || productIds.length === 0) return;
+            const rows = productIds
+                .map(id => store.products.find(p => p.id === id))
+                .filter(Boolean)
+                .map(toSupabaseProduct);
+            if (rows.length === 0) return;
+            try {
+                const { error } = await supabaseClient
+                    .from('products')
+                    .upsert(rows, { onConflict: 'id' });
+                if (error) throw error;
+                setSyncStatus('online', 'Supabase Terhubung');
+            } catch (err) {
+                console.warn('syncProductsStock error:', err);
+            }
+        }
+
+        async function syncProductDelete(productId) {
+            if (!supabaseClient) return;
+            try {
+                const { error } = await supabaseClient
+                    .from('products')
+                    .delete()
+                    .eq('id', productId);
+                if (error) throw error;
+                setSyncStatus('online', 'Supabase Terhubung');
+            } catch (err) {
+                console.warn('syncProductDelete error:', err);
+            }
+        }
+
+        async function syncOrderInsert(tx) {
+            if (!supabaseClient || !tx) return;
+            try {
+                const { error } = await supabaseClient
+                    .from('orders')
+                    .upsert(toSupabaseOrder(tx), { onConflict: 'id' });
+                if (error) throw error;
+                setSyncStatus('online', 'Supabase Terhubung');
+            } catch (err) {
+                console.warn('syncOrderInsert error:', err);
+                setSyncStatus('offline', 'Order tersimpan lokal');
+            }
+        }
+
+        async function syncOrderUpdate(tx) {
+            if (!supabaseClient || !tx) return;
+            try {
+                const { error } = await supabaseClient
+                    .from('orders')
+                    .update({ status: tx.status, payment_method: tx.paymentMethod })
+                    .eq('id', tx.id);
+                if (error) throw error;
+                setSyncStatus('online', 'Supabase Terhubung');
+            } catch (err) {
+                console.warn('syncOrderUpdate error:', err);
+            }
+        }
+
+        function subscribeSupabaseRealtime() {
+            if (!supabaseClient) return;
+            try {
+                supabaseClient
+                    .channel('smartlook-live-sync')
+                    .on('postgres_changes', { event: '*', schema: 'public', table: 'products' }, async () => {
+                        const { data } = await supabaseClient.from('products').select('*').order('created_at', { ascending: true });
+                        if (Array.isArray(data) && data.length > 0) {
+                            store.products = data.map(fromSupabaseProduct);
+                            saveStore();
+                            renderAll();
+                        }
+                    })
+                    .on('postgres_changes', { event: '*', schema: 'public', table: 'orders' }, async () => {
+                        const { data } = await supabaseClient.from('orders').select('*').order('created_at', { ascending: false });
+                        if (Array.isArray(data)) {
+                            store.transactions = data.map(fromSupabaseOrder);
+                            saveStore();
+                            renderAll();
+                        }
+                    })
+                    .subscribe();
+            } catch (e) {}
+        }
+
+        // =========================================================================
+        // 10. MODAL, TOAST & INIT
         // =========================================================================
         function openModal(html) {
             document.getElementById('modal-content').innerHTML = html;
@@ -2103,6 +2419,7 @@
             switchRole('customer');
             switchKasirTab('pos');
             updateCartUI();
+            initSupabaseSync();
         });
 
         if ('serviceWorker' in navigator && location.protocol !== 'file:') {
